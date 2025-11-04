@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理面板 - Place Pulse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 0 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #1a202c;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        .dimension-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .dimension-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .dimension-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .dimension-card.completed {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .dimension-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .dimension-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.completed {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .completion-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-complete {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .detail-table th {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #334155;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .detail-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .detail-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-complete {
+            background: #10b981;
+        }
+
+        .status-progress {
+            background: #f59e0b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎛️ 管理面板</h1>
+            <p>Place Pulse 维度完成度监控</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">← 返回实验</a>
+            <a href="/statistics" class="nav-btn">📊 查看统计</a>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>加载数据中...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <!-- 维度概览 -->
+            <div class="card">
+                <h2>📋 维度完成度概览</h2>
+                <div class="dimension-grid" id="dimensionGrid"></div>
+            </div>
+
+            <!-- 详细数据表 -->
+            <div class="card">
+                <h2>📊 详细数据</h2>
+                <div id="detailTables"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/dimension-progress');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayData(result.data);
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+                document.getElementById('loading').innerHTML = 
+                    '<p style="color: white;">加载失败，请刷新页面重试</p>';
+            }
+        });
+
+        function displayData(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+
+            const dimensionGrid = document.getElementById('dimensionGrid');
+            
+            data.dimensions.forEach(dim => {
+                const isComplete = dim.completion_rate >= 100;
+                const card = document.createElement('div');
+                card.className = `dimension-card ${isComplete ? 'completed' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="dimension-title">${dim.label}</div>
+                    <div class="dimension-stats">
+                        <span>${dim.completed_pairs} / ${dim.total_pairs} 已完成</span>
+                        <span class="completion-badge ${isComplete ? 'badge-complete' : 'badge-progress'}">
+                            ${dim.completion_rate}%
+                        </span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${isComplete ? 'completed' : ''}" 
+                             style="width: ${dim.completion_rate}%"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #64748b; margin-top: 8px;">
+                        ${dim.in_progress_pairs > 0 ? `${dim.in_progress_pairs} 个图片对进行中` : '全部完成 ✓'}
+                    </div>
+                `;
+                
+                dimensionGrid.appendChild(card);
+            });
+
+            // 加载每个维度的详细数据
+            loadDetailedData(data.dimensions);
+        }
+
+        async function loadDetailedData(dimensions) {
+            const detailTables = document.getElementById('detailTables');
+            
+            for (const dim of dimensions) {
+                try {
+                    const response = await fetch(`/api/dimension-progress?dimension_id=${dim.dimension_id}`);
+                    const result = await response.json();
+                    
+                    if (result.success && result.data.pairs) {
+                        const section = document.createElement('div');
+                        section.style.marginBottom = '40px';
+                        
+                        section.innerHTML = `
+                            <h3 style="color: #1e293b; margin-bottom: 16px;">${dim.label}</h3>
+                            <table class="detail-table">
+                                <thead>
+                                    <tr>
+                                        <th>状态</th>
+                                        <th>图片对</th>
+                                        <th>投票数</th>
+                                        <th>进度</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${result.data.pairs.map(pair => `
+                                        <tr>
+                                            <td>
+                                                <span class="status-dot ${pair.vote_count >= 20 ? 'status-complete' : 'status-progress'}"></span>
+                                                ${pair.vote_count >= 20 ? '已完成' : '进行中'}
+                                            </td>
+                                            <td>${pair.location1} vs ${pair.location2}</td>
+                                            <td><strong>${pair.vote_count}</strong> / 20</td>
+                                            <td>
+                                                <div class="progress-bar" style="width: 150px; height: 8px;">
+                                                    <div class="progress-fill ${pair.vote_count >= 20 ? 'completed' : ''}" 
+                                                         style="width: ${(pair.vote_count / 20) * 100}%"></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                        
+                        detailTables.appendChild(section);
+                    }
+                } catch (error) {
+                    console.error(`加载 ${dim.label} 详细数据失败:`, error);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

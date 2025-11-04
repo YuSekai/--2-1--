@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Pulse - 城市感知实验</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="experiment-card">
+            <!-- 问题标题区域 -->
+            <div class="question-header">
+                <div class="question-dropdown" onclick="toggleDropdown()">
+                    <h1 id="questionText">加载中...</h1>
+                    <svg class="dropdown-icon" id="dropdownIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <!-- 动态加载维度选项 -->
+                </div>
+                <div class="question-progress">
+                    <span id="siteStatsText">全站统计加载中...</span>
+                </div>
+            </div>
+
+            <!-- 图片对比区域 -->
+            <div class="images-container">
+                <!-- 图片 1 -->
+                <div class="image-wrapper">
+                    <div class="image-container clickable-image" onclick="selectChoice(1)">
+                        <img id="image1" src="" alt="选项 1" class="comparison-image">
+                        <button class="report-btn report-btn-left" onclick="event.stopPropagation(); reportImage(1)">
+                            report bad image
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 选择按钮组 - 放在中间，从上到下排列 -->
+                <div class="choice-buttons-group">
+                    <button class="choice-btn-arrow" id="choice1" onclick="selectChoice(1)">
+                        ←
+                    </button>
+                    <button class="equal-btn" id="choiceEqual" onclick="selectChoice('equal')">
+                        =
+                    </button>
+                    <button class="choice-btn-arrow" id="choice2" onclick="selectChoice(2)">
+                        →
+                    </button>
+                </div>
+
+                <!-- 图片 2 -->
+                <div class="image-wrapper">
+                    <div class="image-container clickable-image" onclick="selectChoice(2)">
+                        <img id="image2" src="" alt="选项 2" class="comparison-image">
+                        <button class="report-btn report-btn-right" onclick="event.stopPropagation(); reportImage(2)">
+                            report bad image
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 进度指示器 -->
+            <div class="progress-indicators">
+                <div class="indicators" id="progressIndicators">
+                    <!-- 动态生成进度点 -->
+                </div>
+            </div>
+
+            <!-- 说明文字 -->
+            <div class="instructions">
+                <p>请根据问题选择您认为更符合描述的图片</p>
+                <p>如果两张图片相同，请点击中间的等号按钮</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 完成提示模态框 -->
+    <div class="modal" id="completionModal">
+        <div class="modal-content">
+            <h2>🎉 维度完成！</h2>
+            <p>您已完成当前维度的所有图片评估。</p>
+            <p>感谢您的参与！</p>
+            <button class="modal-btn" onclick="closeModal()">继续</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        window.initialDimensionId = "{{ initial_dimension_id or '' }}";
+    </script>
+</body>
+</html>

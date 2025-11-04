@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(pip:*)",
+      "Bash(conda activate:*)",
+      "Bash(call:*)",
+      "Bash(findstr:*)",
+      "Bash(python:*)",
+      "Bash(move:*)",
+      "Bash(curl:*)",
+      "Bash(conda init:*)",
+      "Bash(mysql:*)",
+      "Bash(sqlite3:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

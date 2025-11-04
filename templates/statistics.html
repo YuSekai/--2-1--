@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计数据 - Place Pulse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats-card h2 {
+            color: #1a202c;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        .total-votes {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .total-votes .number {
+            font-size: 64px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .total-votes .label {
+            color: #64748b;
+            font-size: 18px;
+            margin-top: 8px;
+        }
+
+        .dimension-stats {
+            display: grid;
+            gap: 16px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-row:hover {
+            background: #f1f5f9;
+            transform: translateX(4px);
+        }
+
+        .stat-label {
+            flex: 1;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .stat-bar {
+            flex: 2;
+            height: 32px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 0 16px;
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-count {
+            font-weight: 700;
+            color: #1e293b;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .pair-stats {
+            display: grid;
+            gap: 16px;
+        }
+
+        .pair-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr;
+            gap: 12px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .pair-location {
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .pair-count {
+            text-align: right;
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 18px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 统计数据</h1>
+            <p>Place Pulse 实验数据统计</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>加载统计数据中...</p>
+        </div>
+
+        <div id="statsContainer" style="display: none;">
+            <!-- 总投票数 -->
+            <div class="stats-card">
+                <div class="total-votes">
+                    <div class="number" id="totalVotes">0</div>
+                    <div class="label">总投票数</div>
+                </div>
+            </div>
+
+            <!-- 各维度统计 -->
+            <div class="stats-card">
+                <h2>各维度投票统计</h2>
+                <div class="dimension-stats" id="dimensionStats"></div>
+            </div>
+
+            <!-- 图片对统计 -->
+            <div class="stats-card">
+                <h2>图片对投票统计</h2>
+                <div class="pair-stats" id="pairStats"></div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="/" class="back-btn">← 返回实验</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时获取统计数据
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/statistics');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayStatistics(result.data);
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                console.error('加载统计失败:', error);
+                document.getElementById('loading').innerHTML = 
+                    '<p style="color: white;">加载失败，请刷新页面重试</p>';
+            }
+        });
+
+        function displayStatistics(data) {
+            // 隐藏加载动画
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('statsContainer').style.display = 'block';
+
+            // 显示总投票数
+            document.getElementById('totalVotes').textContent = data.total_votes.toLocaleString();
+
+            // 显示维度统计
+            const dimensionStats = document.getElementById('dimensionStats');
+            const maxVotes = Math.max(...data.dimension_stats.map(d => d.vote_count), 1);
+            
+            data.dimension_stats.forEach(dim => {
+                const percentage = (dim.vote_count / maxVotes) * 100;
+                const row = document.createElement('div');
+                row.className = 'stat-row';
+                row.innerHTML = `
+                    <div class="stat-label">${dim.label}</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill" style="width: ${percentage}%">
+                            ${percentage > 20 ? dim.vote_count : ''}
+                        </div>
+                    </div>
+                    <div class="stat-count">${dim.vote_count} 票</div>
+                `;
+                dimensionStats.appendChild(row);
+            });
+
+            // 显示图片对统计
+            const pairStats = document.getElementById('pairStats');
+            data.pair_stats.forEach(pair => {
+                const row = document.createElement('div');
+                row.className = 'pair-row';
+                row.innerHTML = `
+                    <div class="pair-location">${pair.location1}</div>
+                    <div class="pair-location">${pair.location2}</div>
+                    <div class="pair-count">${pair.vote_count}</div>
+                `;
+                pairStats.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
